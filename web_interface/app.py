@@ -7,9 +7,9 @@ app = Flask(__name__)
 app.secret_key = 'your_secret_key_here'
 
 
-# Service URLs
-BOOK_SERVICE_URL = 'http://book-service:5001/api/books'
-REVIEW_SERVICE_URL = 'http://review-service:5002/api/reviews'
+# API GATEWAY URL
+# API_GATEWAY_URL = 'http://api-gateway:5000'
+API_GATEWAY_URL = 'http://localhost:5000'
 
 
 @app.route('/')
@@ -20,7 +20,7 @@ def index():
 @app.route('/books')
 def books():
    try:
-       response = requests.get(BOOK_SERVICE_URL)
+       response = requests.get(f'{API_GATEWAY_URL}/api/books')
        response.raise_for_status()
        books = response.json()
        return render_template('books.html', books=books)
@@ -33,12 +33,12 @@ def books():
 def book_details(book_id):
    try:
        # Get book details
-       book_response = requests.get(f'{BOOK_SERVICE_URL}/{book_id}')
+       book_response = requests.get(f'{API_GATEWAY_URL}/api/books/{book_id}')
        book_response.raise_for_status()
        book = book_response.json()
       
        # Get book reviews
-       reviews_response = requests.get(f'{REVIEW_SERVICE_URL}/{book_id}')
+       reviews_response = requests.get(f'{API_GATEWAY_URL}/api/reviews/{book_id}')
        reviews_response.raise_for_status()
        reviews = reviews_response.json()
       
@@ -57,7 +57,7 @@ def add_book():
    }
   
    try:
-       response = requests.post(BOOK_SERVICE_URL, json=book_data)
+       response = requests.post(f'{API_GATEWAY_URL}/api/books', json=book_data)
        response.raise_for_status()
        flash('Book added successfully!')
    except requests.RequestException as e:
@@ -76,7 +76,7 @@ def add_review():
    }
   
    try:
-       response = requests.post(REVIEW_SERVICE_URL, json=review_data)
+       response = requests.post(f'{API_GATEWAY_URL}/api/reviews', json=review_data)
        response.raise_for_status()
        flash('Review added successfully!')
    except requests.RequestException as e:

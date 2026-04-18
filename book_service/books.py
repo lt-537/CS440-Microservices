@@ -82,7 +82,8 @@ def update_book(book_id):
 def delete_book(book_id):
    conn = get_db_connection()
    cursor = conn.execute('DELETE FROM books WHERE id = ?', (book_id,))
-   conn.close()
+   conn.commit()
+   
    if cursor.rowcount == 0:
       conn.close()
       return jsonify({'error': 'Book not found'}), 404
